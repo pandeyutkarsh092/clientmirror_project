@@ -1,5 +1,6 @@
 const mongoose = require('mongoose');
 const Project = require('../models/Project.js');
+const logActivity = require('../utils/logActivity.js');
 
 async function getProjects(req, res) {
   const projects = await Project.find({
@@ -29,6 +30,13 @@ async function createProject(req, res) {
     clientName,
     clientEmail,
     dueDate: dueDate || null,
+  });
+
+  await logActivity({
+    projectId: project._id,
+    actorId: req.user._id,
+    type: 'PROJECT_CREATED',
+    message: `Created project "${project.title}"`,
   });
 
   return res.status(201).json({
@@ -74,6 +82,13 @@ async function updateProject(req, res) {
 
   project.title = project.title.trim();
   await project.save();
+
+  await logActivity({
+    projectId: project._id,
+    actorId: req.user._id,
+    type: 'PROJECT_UPDATED',
+    message: `Updated project "${project.title}"`,
+  });
 
   return res.json({
     message: 'Project updated successfully.',

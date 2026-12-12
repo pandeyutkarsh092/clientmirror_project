@@ -9,6 +9,10 @@ const rateLimit = require('express-rate-limit');
 const connectDB = require('./config/db.js');
 const authRoutes = require('./routes/authRoutes.js');
 const milestoneRoutes = require('./routes/milestoneRoutes.js');
+const deliverableRoutes = require('./routes/deliverableRoutes.js');
+const activityRoutes = require('./routes/activityRoutes.js');
+const invitationRoutes = require('./routes/invitationRoutes.js');
+const clientRoutes = require('./routes/clientRoutes.js');
 const projectRoutes = require('./routes/projectRoutes.js');
 
 const app = express();
@@ -41,7 +45,11 @@ app.get('/', (req, res) => {
 
 app.use('/api/auth', authLimiter, authRoutes);
 app.use('/api/projects/:projectId/milestones', milestoneRoutes);
+app.use('/api/projects/:projectId/deliverables', deliverableRoutes);
+app.use('/api/projects/:projectId/activities', activityRoutes);
+app.use('/api/projects/:projectId/invitations', invitationRoutes);
 app.use('/api/projects', projectRoutes);
+app.use('/api/client', clientRoutes);
 
 const port = process.env.PORT || 5000;
 

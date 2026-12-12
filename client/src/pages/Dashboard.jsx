@@ -13,8 +13,12 @@ import {
   CalendarDays,
   UserRound,
   ArrowUpRight,
+  Flag,
+  ChevronDown,
 } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
+import ActivityFeed from "../components/ActivityFeed";
+import DeliverablesPanel from "../components/DeliverablesPanel";
 import "./Dashboard.css";
 
 const API = import.meta.env.VITE_API_URL || "http://localhost:5000";
@@ -100,6 +104,17 @@ export default function Dashboard() {
   const [form, setForm] = useState(emptyForm);
   const [saving, setSaving] = useState(false);
   const [search, setSearch] = useState("");
+  const [selectedProject, setSelectedProject] = useState(null);
+  const [milestones, setMilestones] = useState([]);
+  const [milestonesLoading, setMilestonesLoading] = useState(false);
+  const [milestoneModal, setMilestoneModal] = useState(false);
+  const [editingMilestone, setEditingMilestone] = useState(null);
+
+  const [milestoneForm, setMilestoneForm] = useState({
+    title: "",
+    description: "",
+    dueDate: "",
+  });
 
   const reportApiError = useCallback(
     (requestError) => {
@@ -261,6 +276,138 @@ export default function Dashboard() {
       );
     } catch (requestError) {
       reportApiError(requestError);
+    }
+  }
+
+  async function loadMilestones(project) {
+    try {
+      setSelectedProject(project);
+      setMilestonesLoading(true);
+      setMilestones([]);
+
+      const response = await fetch(
+        `${API}/api/projects/${project._id}/milestones`,
+        { credentials: "include" },
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || "Could not load milestones.");
+      }
+
+      setMilestones(data.milestones || []);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setMilestonesLoading(false);
+    }
+  }
+
+  function openMilestoneModal(milestone = null) {
+    setEditingMilestone(milestone);
+
+    setMilestoneForm({
+      title: milestone?.title || "",
+      description: milestone?.description || "",
+      dueDate: milestone?.dueDate
+        ? new Date(milestone.dueDate).toISOString().slice(0, 10)
+        : "",
+    });
+
+    setMilestoneModal(true);
+  }
+
+  async function saveMilestone(event) {
+    event.preventDefault();
+
+    if (!milestoneForm.title.trim()) return;
+
+    try {
+      setSaving(true);
+
+      const isEditing = Boolean(editingMilestone);
+
+      const url = isEditing
+        ? `${API}/api/projects/${selectedProject._id}/milestones/${editingMilestone._id}`
+        : `${API}/api/projects/${selectedProject._id}/milestones`;
+
+      const response = await fetch(url, {
+        method: isEditing ? "PATCH" : "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          ...milestoneForm,
+          dueDate: milestoneForm.dueDate || null,
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || "Could not save milestone.");
+      }
+
+      setMilestoneModal(false);
+      await loadMilestones(selectedProject);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function updateMilestoneStatus(milestone, status) {
+    try {
+      const response = await fetch(
+        `${API}/api/projects/${selectedProject._id}/milestones/${milestone._id}`,
+        {
+          method: "PATCH",
+          credentials: "include",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ status }),
+        },
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || "Could not update milestone.");
+      }
+
+      setMilestones((current) =>
+        current.map((item) =>
+          item._id === milestone._id ? data.milestone : item,
+        ),
+      );
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
+  async function deleteMilestone(milestone) {
+    if (!window.confirm(`Delete "${milestone.title}"?`)) return;
+
+    try {
+      const response = await fetch(
+        `${API}/api/projects/${selectedProject._id}/milestones/${milestone._id}`,
+        {
+          method: "DELETE",
+          credentials: "include",
+        },
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || "Could not delete milestone.");
+      }
+
+      setMilestones((current) =>
+        current.filter((item) => item._id !== milestone._id),
+      );
+    } catch (err) {
+      setError(err.message);
     }
   }
 
@@ -505,6 +652,18 @@ export default function Dashboard() {
                     </span>
                   </div>
 
+                  <button
+                    className="timeline-open-btn"
+                    onClick={() => loadMilestones(project)}
+                  >
+                    <Flag size={15} />
+                    View project timeline
+                    <ArrowUpRight size={15} />
+                  </button>
+
+                  <DeliverablesPanel project={project} />
+                  <ActivityFeed project={project} />
+
                   <div className="project-card-footer">
                     <label className="status-select-label">
                       <span>Status</span>
@@ -547,6 +706,154 @@ export default function Dashboard() {
             </div>
           )}
         </section>
+
+        {selectedProject && (
+          <div className="timeline-overlay">
+            <section className="timeline-panel">
+              <div className="timeline-header">
+                <div>
+                  <p className="welcome-eyebrow">PROJECT TIMELINE</p>
+                  <h2>{selectedProject.title}</h2>
+                  <p>Track every important project milestone.</p>
+                </div>
+
+                <button
+                  className="modal-close"
+                  type="button"
+                  aria-label="Close project timeline"
+                  onClick={() => {
+                    setSelectedProject(null);
+                    setMilestones([]);
+                  }}
+                >
+                  <X size={20} />
+                </button>
+              </div>
+
+              <div className="timeline-toolbar">
+                <div>
+                  <strong>{milestones.length} milestones</strong>
+                  <span>
+                    {" "}
+                    ·{" "}
+                    {milestones.filter((m) => m.status === "Completed").length}{" "}
+                    completed
+                  </span>
+                </div>
+
+                <button
+                  className="create-project-btn"
+                  type="button"
+                  onClick={() => openMilestoneModal()}
+                >
+                  <Plus size={17} />
+                  Add milestone
+                </button>
+              </div>
+
+              {milestonesLoading ? (
+                <p className="timeline-message">Loading timeline...</p>
+              ) : milestones.length === 0 ? (
+                <div className="timeline-empty">
+                  <Flag size={28} />
+                  <h3>No milestones yet</h3>
+                  <p>Break this project into smaller steps.</p>
+                  <button
+                    className="create-project-btn"
+                    type="button"
+                    onClick={() => openMilestoneModal()}
+                  >
+                    <Plus size={17} /> Create first milestone
+                  </button>
+                </div>
+              ) : (
+                <div className="timeline-list">
+                  {milestones.map((milestone, index) => (
+                    <article
+                      className={`timeline-item ${
+                        milestone.status === "Completed" ? "is-complete" : ""
+                      }`}
+                      key={milestone._id}
+                    >
+                      <div className="timeline-marker">
+                        {milestone.status === "Completed" ? (
+                          <CheckCircle2 size={19} />
+                        ) : (
+                          <span>{String(index + 1).padStart(2, "0")}</span>
+                        )}
+                      </div>
+
+                      <div className="timeline-content">
+                        <div className="timeline-item-heading">
+                          <div>
+                            <h3>{milestone.title}</h3>
+                            <p>
+                              {milestone.description ||
+                                "No description provided."}
+                            </p>
+                          </div>
+
+                          <span
+                            className={`status-badge ${milestone.status
+                              .toLowerCase()
+                              .replaceAll(" ", "-")}`}
+                          >
+                            {milestone.status}
+                          </span>
+                        </div>
+
+                        <div className="timeline-item-bottom">
+                          <span>
+                            <CalendarDays size={14} />
+                            {milestone.dueDate
+                              ? new Date(
+                                  milestone.dueDate,
+                                ).toLocaleDateString()
+                              : "No due date"}
+                          </span>
+
+                          <div className="timeline-actions">
+                            <select
+                              value={milestone.status}
+                              onChange={(event) =>
+                                updateMilestoneStatus(
+                                  milestone,
+                                  event.target.value,
+                                )
+                              }
+                              aria-label={`Update status for ${milestone.title}`}
+                            >
+                              <option>Pending</option>
+                              <option>In Progress</option>
+                              <option>Completed</option>
+                            </select>
+
+                            <button
+                              type="button"
+                              aria-label={`Edit ${milestone.title}`}
+                              onClick={() => openMilestoneModal(milestone)}
+                            >
+                              <Pencil size={15} />
+                            </button>
+
+                            <button
+                              type="button"
+                              className="delete-action"
+                              aria-label={`Delete ${milestone.title}`}
+                              onClick={() => deleteMilestone(milestone)}
+                            >
+                              <Trash2 size={15} />
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              )}
+            </section>
+          </div>
+        )}
       </main>
 
       {modalOpen && (
@@ -654,6 +961,97 @@ export default function Dashboard() {
                     : editingProject
                       ? "Save changes"
                       : "Create project"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {milestoneModal && (
+        <div className="modal-overlay">
+          <div
+            className="project-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="milestone-modal-title"
+          >
+            <div className="modal-heading">
+              <div>
+                <p>MILESTONE DETAILS</p>
+                <h2 id="milestone-modal-title">
+                  {editingMilestone ? "Edit milestone" : "Add milestone"}
+                </h2>
+              </div>
+
+              <button
+                className="modal-close"
+                type="button"
+                aria-label="Close milestone form"
+                onClick={() => setMilestoneModal(false)}
+              >
+                <X size={20} />
+              </button>
+            </div>
+
+            <form onSubmit={saveMilestone}>
+              <label>
+                Milestone title *
+                <input
+                  value={milestoneForm.title}
+                  onChange={(event) =>
+                    setMilestoneForm((currentForm) => ({
+                      ...currentForm,
+                      title: event.target.value,
+                    }))
+                  }
+                  placeholder="e.g. Complete homepage design"
+                  required
+                  maxLength={120}
+                />
+              </label>
+
+              <label>
+                Description
+                <textarea
+                  rows={3}
+                  value={milestoneForm.description}
+                  onChange={(event) =>
+                    setMilestoneForm((currentForm) => ({
+                      ...currentForm,
+                      description: event.target.value,
+                    }))
+                  }
+                  placeholder="Describe this milestone..."
+                  maxLength={1500}
+                />
+              </label>
+
+              <label>
+                Due date
+                <input
+                  type="date"
+                  value={milestoneForm.dueDate}
+                  onChange={(event) =>
+                    setMilestoneForm((currentForm) => ({
+                      ...currentForm,
+                      dueDate: event.target.value,
+                    }))
+                  }
+                />
+              </label>
+
+              <div className="modal-actions">
+                <button
+                  type="button"
+                  className="cancel-btn"
+                  onClick={() => setMilestoneModal(false)}
+                >
+                  Cancel
+                </button>
+
+                <button className="save-project-btn" disabled={saving}>
+                  {saving ? "Saving..." : "Save milestone"}
                 </button>
               </div>
             </form>

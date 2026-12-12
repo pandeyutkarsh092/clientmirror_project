@@ -1,6 +1,7 @@
 const mongoose = require('mongoose');
 const Project = require('../models/Project.js');
 const Milestone = require('../models/Milestone.js');
+const logActivity = require('../utils/logActivity.js');
 
 async function findOwnedProject(projectId, userId) {
   if (!mongoose.isValidObjectId(projectId)) {
@@ -54,6 +55,13 @@ async function createMilestone(req, res) {
     order: lastMilestone ? lastMilestone.order + 1 : 0,
   });
 
+  await logActivity({
+    projectId: project._id,
+    actorId: req.user._id,
+    type: 'MILESTONE_CREATED',
+    message: `Added milestone "${milestone.title}"`,
+  });
+
   return res.status(201).json({
     message: 'Milestone created successfully.',
     milestone,
@@ -104,6 +112,19 @@ async function updateMilestone(req, res) {
   milestone.title = milestone.title.trim();
   await milestone.save();
 
+  await logActivity({
+    projectId: project._id,
+    actorId: req.user._id,
+    type:
+      milestone.status === 'Completed'
+        ? 'MILESTONE_COMPLETED'
+        : 'MILESTONE_UPDATED',
+    message:
+      milestone.status === 'Completed'
+        ? `Completed milestone "${milestone.title}"`
+        : `Updated milestone "${milestone.title}"`,
+  });
+
   return res.json({
     message: 'Milestone updated successfully.',
     milestone,
@@ -129,6 +150,15 @@ async function deleteMilestone(req, res) {
   if (!milestone) {
     return res.status(404).json({ message: 'Milestone not found.' });
   }
+
+  const milestoneTitle = milestone.title;
+
+  await logActivity({
+    projectId: project._id,
+    actorId: req.user._id,
+    type: 'MILESTONE_DELETED',
+    message: `Deleted milestone "${milestoneTitle}"`,
+  });
 
   return res.json({ message: 'Milestone deleted successfully.' });
 }
