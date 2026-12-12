@@ -1,5 +1,6 @@
 const mongoose = require('mongoose');
 const Project = require('../models/Project.js');
+const ProjectAccess = require('../models/ProjectAccess.js');
 const logActivity = require('../utils/logActivity.js');
 
 async function getProjects(req, res) {
@@ -113,9 +114,69 @@ async function deleteProject(req, res) {
   return res.json({ message: 'Project deleted successfully.' });
 }
 
+async function revokeProjectAccess(req, res) {
+  try {
+    const { projectId, accessId } = req.params;
+
+    if (
+      !mongoose.isValidObjectId(projectId) ||
+      !mongoose.isValidObjectId(accessId)
+    ) {
+      return res.status(404).json({
+        message: 'Project access not found.',
+      });
+    }
+
+    const project = await Project.findOne({
+      _id: projectId,
+      ownerId: req.user._id,
+    });
+
+    if (!project) {
+      return res.status(404).json({
+        message: 'Project not found.',
+      });
+    }
+
+    const revokedAccess = await ProjectAccess.findOneAndUpdate(
+      {
+        _id: accessId,
+        projectId,
+        status: 'Active',
+      },
+      {
+        $set: {
+          status: 'Revoked',
+        },
+      },
+      {
+        returnDocument: 'after',
+        runValidators: true,
+      }
+    );
+
+    if (!revokedAccess) {
+      return res.status(404).json({
+        message: 'Project access not found or already revoked.',
+      });
+    }
+
+    return res.status(200).json({
+      message: 'Project access revoked successfully.',
+    });
+  } catch (error) {
+    console.error('Revoke project access error:', error);
+
+    return res.status(500).json({
+      message: 'Could not revoke project access.',
+    });
+  }
+}
+
 module.exports = {
   getProjects,
   createProject,
   updateProject,
   deleteProject,
+  revokeProjectAccess,
 };

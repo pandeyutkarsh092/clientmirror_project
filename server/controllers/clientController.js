@@ -4,6 +4,10 @@ const jwt = require('jsonwebtoken');
 const Client = require('../models/Client.js');
 const Invitation = require('../models/Invitation.js');
 const EmailVerification = require('../models/EmailVerification.js');
+const {
+  EmailDeliveryError,
+  sendVerificationEmail,
+} = require('../utils/email.js');
 
 async function registerClient(req, res) {
   let client;
@@ -37,12 +41,6 @@ async function registerClient(req, res) {
     if (password.length < 8) {
       return res.status(400).json({
         message: 'Password must contain at least 8 characters.',
-      });
-    }
-
-    if (process.env.NODE_ENV === 'production') {
-      return res.status(503).json({
-        message: 'Email verification delivery is not configured.',
       });
     }
 
@@ -100,11 +98,28 @@ async function registerClient(req, res) {
     const clientUrl = (
       process.env.CLIENT_URL || 'http://localhost:5173'
     ).replace(/\/+$/, '');
-    const verificationUrl = `${clientUrl}/verify-email/${rawToken}`;
+    const verificationUrl = new URL('/verify-email', clientUrl);
+    verificationUrl.searchParams.set('token', rawToken);
+    verificationUrl.searchParams.set(
+      'projectId',
+      invitation.projectId.toString()
+    );
+    verificationUrl.searchParams.set(
+      'invitationToken',
+      invitationToken
+    );
+
+    await sendVerificationEmail({
+      to: normalizedEmail,
+      verificationUrl: verificationUrl.toString(),
+    });
 
     return res.status(201).json({
       message: 'Account created. Please verify your email.',
-      ...(process.env.NODE_ENV !== 'production' ? { verificationUrl } : {}),
+      ...(process.env.NODE_ENV !== 'production' &&
+      process.env.EMAIL_TRANSPORT === 'json'
+        ? { verificationUrl: verificationUrl.toString() }
+        : {}),
     });
   } catch (error) {
     if (client) {
@@ -115,6 +130,12 @@ async function registerClient(req, res) {
     if (error?.code === 11000) {
       return res.status(409).json({
         message: 'An account with this email already exists.',
+      });
+    }
+
+    if (error instanceof EmailDeliveryError) {
+      return res.status(503).json({
+        message: 'Email verification delivery is temporarily unavailable.',
       });
     }
 

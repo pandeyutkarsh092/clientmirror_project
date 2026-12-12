@@ -20,9 +20,17 @@ import {
 import { Link, Navigate, Route, Routes } from "react-router-dom";
 
 import HeroScene from "./components/HeroScene";
+import AcceptInvitation from "./pages/AcceptInvitation";
 import AuthPage from "./pages/AuthPage";
+import ClientLogin from "./pages/ClientLogin";
+import ClientPortal from "./pages/ClientPortal";
+import ClientProjectDetails from "./pages/ClientProjectDetails";
+import ClientRegister from "./pages/ClientRegister";
 import Dashboard from "./pages/Dashboard";
+import VerifyEmail from "./pages/VerifyEmail";
 import "./index.css";
+
+const CURRENT_YEAR = new Date().getFullYear();
 
 const features = [
   {
@@ -493,7 +501,7 @@ function Footer() {
       </div>
 
       <div className="footer-bottom">
-        <span>© {new Date().getFullYear()} ClientMirror. All rights reserved.</span>
+        <span>© {CURRENT_YEAR} ClientMirror. All rights reserved.</span>
         <span>Designed for clearer collaboration.</span>
       </div>
     </footer>
@@ -523,6 +531,18 @@ export default function App() {
       <Route path="/login" element={<AuthPage mode="login" />} />
       <Route path="/register" element={<AuthPage mode="register" />} />
       <Route path="/dashboard" element={<Dashboard />} />
+      <Route path="/client/login" element={<ClientLogin />} />
+      <Route path="/invite/:token" element={<ClientRegister />} />
+      <Route path="/verify-email" element={<VerifyEmail />} />
+      <Route path="/client/dashboard" element={<ClientPortal />} />
+      <Route
+        path="/client/accept-invitation"
+        element={<AcceptInvitation />}
+      />
+      <Route
+        path="/client/projects/:projectId"
+        element={<ClientProjectDetails />}
+      />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );

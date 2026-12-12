@@ -8,11 +8,25 @@ const activitySchema = new mongoose.Schema(
       required: true,
       index: true,
     },
+
     actorId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'User',
-      required: true,
+      default: null,
     },
+
+    clientActorId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Client',
+      default: null,
+    },
+
+    actorType: {
+      type: String,
+      enum: ['User', 'Client'],
+      default: 'User',
+    },
+
     type: {
       type: String,
       enum: [
@@ -30,12 +44,14 @@ const activitySchema = new mongoose.Schema(
       ],
       required: true,
     },
+
     message: {
       type: String,
       required: true,
       trim: true,
       maxlength: 250,
     },
+
     metadata: {
       type: mongoose.Schema.Types.Mixed,
       default: {},

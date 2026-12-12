@@ -1,0 +1,102 @@
+.verify-email-page {
+  min-height: 100vh;
+  padding: 25px;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(circle at 15% 15%, rgba(139, 92, 246, 0.15), transparent 35%),
+    radial-gradient(circle at 85% 85%, rgba(56, 189, 248, 0.10), transparent 35%),
+    #090b14;
+  color: #f8fafc;
+  font-family: "Manrope", "Inter", sans-serif;
+}
+
+.verify-email-card {
+  width: 100%;
+  max-width: 440px;
+  padding: 45px 35px;
+  text-align: center;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 22px;
+  background: rgba(17, 20, 34, 0.9);
+  box-shadow: 0 25px 90px rgba(0, 0, 0, 0.35);
+}
+
+.verify-email-brand {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 40px;
+  font-size: 19px;
+  font-weight: 800;
+}
+
+.verify-email-brand svg {
+  color: #a78bfa;
+}
+
+.verify-email-icon {
+  width: 75px;
+  height: 75px;
+  display: grid;
+  place-items: center;
+  margin: 0 auto 25px;
+  border-radius: 50%;
+  background: rgba(139, 92, 246, 0.12);
+  color: #a78bfa;
+}
+
+.verify-email-icon.success {
+  background: rgba(52, 211, 153, 0.12);
+  color: #34d399;
+}
+
+.verify-email-icon.error {
+  background: rgba(248, 113, 113, 0.12);
+  color: #f87171;
+}
+
+.verify-email-icon.loading svg {
+  animation: verify-spin 1.5s linear infinite;
+}
+
+@keyframes verify-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.verify-email-card h1 {
+  margin: 0 0 13px;
+  font-size: 27px;
+  letter-spacing: -0.8px;
+}
+
+.verify-email-card p {
+  margin: 0 auto 27px;
+  max-width: 320px;
+  color: #9ca3af;
+  font-size: 13px;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+
+.verify-email-button {
+  min-height: 49px;
+  padding: 0 22px;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  border-radius: 10px;
+  background: linear-gradient(110deg, #8b5cf6, #6366f1, #38bdf8);
+  color: white;
+  font-size: 13px;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.verify-email-wait {
+  color: #71717a;
+  font-size: 12px;
+}

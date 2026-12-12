@@ -1,0 +1,175 @@
+.client-register-page {
+  min-height: 100vh;
+  padding: 35px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  background:
+    radial-gradient(circle at 15% 15%, rgba(139, 92, 246, 0.15), transparent 35%),
+    radial-gradient(circle at 85% 85%, rgba(56, 189, 248, 0.10), transparent 35%),
+    #090b14;
+  color: #f8fafc;
+  font-family: "Manrope", "Inter", sans-serif;
+}
+
+.client-register-back {
+  position: absolute;
+  top: 35px;
+  left: 6%;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #a1a1aa;
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.client-register-back:hover {
+  color: white;
+}
+
+.client-register-card {
+  width: 100%;
+  max-width: 460px;
+  padding: 42px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 22px;
+  background: rgba(17, 20, 34, 0.9);
+  box-shadow: 0 25px 90px rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(20px);
+}
+
+.client-register-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 35px;
+  font-size: 19px;
+  font-weight: 800;
+}
+
+.client-register-brand svg {
+  color: #a78bfa;
+}
+
+.client-register-eyebrow {
+  color: #a78bfa;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.client-register-card h1 {
+  margin: 12px 0;
+  font-size: 34px;
+  letter-spacing: -1.2px;
+}
+
+.client-register-description,
+.client-register-success p {
+  margin: 0 0 25px;
+  color: #9ca3af;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.client-register-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.client-register-form label {
+  margin-top: 8px;
+  color: #d4d4d8;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.client-register-input {
+  min-height: 51px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 15px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.035);
+  color: #8b8b9b;
+}
+
+.client-register-input:focus-within {
+  border-color: #8b5cf6;
+}
+
+.client-register-input input {
+  width: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: white;
+  font: inherit;
+  font-size: 13px;
+}
+
+.client-register-input input::placeholder {
+  color: #646477;
+}
+
+.client-register-submit {
+  min-height: 51px;
+  margin-top: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 11px;
+  background: linear-gradient(110deg, #8b5cf6, #6366f1, #38bdf8);
+  color: white;
+  font-size: 13px;
+  font-weight: 800;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.client-register-submit:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.client-register-error {
+  margin-bottom: 18px;
+  padding: 12px 14px;
+  border: 1px solid rgba(248, 113, 113, 0.25);
+  border-radius: 10px;
+  background: rgba(248, 113, 113, 0.08);
+  color: #fca5a5;
+  font-size: 12px;
+}
+
+.client-register-footer {
+  margin: 25px 0 0;
+  color: #8b8b9b;
+  font-size: 12px;
+  text-align: center;
+}
+
+.client-register-footer a,
+.client-register-link {
+  color: #c4b5fd;
+  text-decoration: none;
+}
+
+@media (max-width: 520px) {
+  .client-register-card {
+    padding: 30px 23px;
+  }
+
+  .client-register-back {
+    position: static;
+    align-self: flex-start;
+    margin-bottom: 25px;
+  }
+}

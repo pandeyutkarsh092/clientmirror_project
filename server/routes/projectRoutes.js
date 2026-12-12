@@ -4,6 +4,7 @@ const {
   createProject,
   updateProject,
   deleteProject,
+  revokeProjectAccess,
 } = require('../controllers/projectController.js');
 const protect = require('../middleware/authMiddleware.js');
 
@@ -15,5 +16,6 @@ router.get('/', getProjects);
 router.post('/', createProject);
 router.patch('/:id', updateProject);
 router.delete('/:id', deleteProject);
+router.delete('/:projectId/access/:accessId', revokeProjectAccess);
 
 module.exports = router;

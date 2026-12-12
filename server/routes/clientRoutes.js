@@ -11,8 +11,12 @@ const {
   getClientProjectDetails,
   getClientProjectMilestones,
   getClientProjectDeliverables,
+  getClientDeliverableFile,
   getClientProjectActivities,
 } = require('../controllers/clientProjectController.js');
+const {
+  reviewClientDeliverable,
+} = require('../controllers/clientReviewController');
 
 const router = express.Router();
 
@@ -40,6 +44,16 @@ router.get(
   '/projects/:projectId/deliverables',
   protectClient,
   getClientProjectDeliverables
+);
+router.get(
+  '/projects/:projectId/deliverables/:deliverableId/file',
+  protectClient,
+  getClientDeliverableFile
+);
+router.patch(
+  '/projects/:projectId/deliverables/:deliverableId/review',
+  protectClient,
+  reviewClientDeliverable
 );
 router.get(
   '/projects/:projectId/activities',
