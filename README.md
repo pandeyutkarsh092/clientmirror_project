@@ -188,4 +188,4 @@ ClientMirror aims to make freelancer-client collaboration simpler, clearer and m
 
 Developed as an independent software project.
 
-GitHub: https://github.com/pandeyutkarsh092
+GitHub: https://github.com/pandeyutkarsh092 
