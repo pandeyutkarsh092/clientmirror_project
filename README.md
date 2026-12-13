@@ -36,7 +36,7 @@ Instead of scattered messages and confusing project updates, ClientMirror gives 
 - Client access revocation.
 - Authenticated deliverable file proxy.
 - Email verification.
-- CSRF protection middleware.
+- CSRF protection middleware (under review).
 
 ---
 
